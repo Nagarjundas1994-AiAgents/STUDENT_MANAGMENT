@@ -1,0 +1,8 @@
+node_modules/
+*.sqlite
+*.db
+gen/
+dist/
+.cds_gen/
+*.log
+.DS_Store

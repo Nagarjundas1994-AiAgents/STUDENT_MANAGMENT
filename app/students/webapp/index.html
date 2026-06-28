@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Management — Launchpad</title>
+
+  <!-- Fiori Launchpad sandbox config: classic home, register ONLY our app -->
+  <script type="text/javascript">
+    window["sap-ushell-config"] = {
+      defaultRenderer: "fiori2",
+      ushell: {
+        spaces: { enabled: false }
+      },
+      renderers: {
+        fiori2: {
+          componentData: { config: { enableSearch: false } }
+        }
+      },
+      applications: {
+        "Students-manage": {
+          title: "Student Management",
+          description: "Manage students and enrollments",
+          additionalInformation: "SAPUI5.Component=studentmanagement",
+          applicationType: "URL",
+          url: "/students/webapp",
+          navigationMode: "embedded"
+        }
+      }
+    };
+  </script>
+
+  <script src="https://ui5.sap.com/1.120.0/test-resources/sap/ushell/bootstrap/sandbox.js"
+          id="sap-ushell-bootstrap"></script>
+
+  <script id="sap-ui-bootstrap"
+    src="https://ui5.sap.com/1.120.0/resources/sap-ui-core.js"
+    data-sap-ui-libs="sap.m, sap.ushell, sap.ui.layout, sap.fe.core, sap.fe.templates"
+    data-sap-ui-compat-version="edge"
+    data-sap-ui-theme="sap_horizon"
+    data-sap-ui-frame-options="allow"
+    data-sap-ui-binding-syntax="complex"
+    data-sap-ui-async="true"
+    data-sap-ui-resource-roots='{"studentmanagement": "/students/webapp"}'>
+  </script>
+
+  <script type="text/javascript">
+    // Drop the sandbox's bundled demo tiles so only the Student Management tile shows.
+    function stripDemoGroups() {
+      try {
+        var cfg = window["sap-ushell-config"].services
+          && window["sap-ushell-config"].services.LaunchPage
+          && window["sap-ushell-config"].services.LaunchPage.adapter.config;
+        if (cfg && Array.isArray(cfg.groups)) {
+          cfg.groups = cfg.groups.filter(function (g) { return g.id !== "sample_group"; });
+        }
+        if (cfg) { cfg.catalogs = []; }
+      } catch (e) { /* not ready yet */ }
+    }
+
+    sap.ui.require(["sap/ui/core/Core", "sap/ushell/Container"], function (Core, Container) {
+      Core.ready(function () {
+        stripDemoGroups();
+        Container.createRenderer(undefined, true).then(function (renderer) {
+          renderer.placeAt("content");
+          // Remove any group left over that isn't our generated one.
+          Container.getServiceAsync("LaunchPage").then(function (lp) {
+            Promise.resolve(lp.getGroups()).then(function (groups) {
+              (groups || []).forEach(function (g) {
+                try {
+                  if (lp.getGroupId(g) !== "sap_ushell_generated_group_id") { lp.removeGroup(g); }
+                } catch (e) { /* ignore */ }
+              });
+            });
+          });
+        });
+      });
+    });
+  </script>
+</head>
+
+<body class="sapUiBody" id="content"></body>
+</html>
